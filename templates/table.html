@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Full Table - Shot Budget Recommender{% endblock %}
+
+{% block content %}
+<h2 class="mb-2">Configuration recommendation table</h2>
+<p class="text-muted">
+  Full reproduction of Table III. Use the filters below to narrow the view.
+  Cells marked <span class="badge bg-secondary">-</span> have no feasible
+  configuration in the evaluated range; the Power / Stability columns show the
+  best-achievable values at the largest verifiable shot budget. Methods printed
+  in <span class="badge bg-warning text-dark">orange</span> are the only
+  feasible choice at that minimum budget.
+</p>
+
+<div class="card shadow-sm mb-3 filter-card">
+  <div class="card-body py-3">
+    <div class="row g-3 align-items-center">
+      <div class="col-md-4">
+        <label class="form-label small mb-1">Distribution</label>
+        <select class="form-select form-select-sm" id="f-dist">
+          <option value="">All</option>
+          {% for d in distributions %}
+          <option value="{{ d }}">{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small mb-1">Scenario</label>
+        <select class="form-select form-select-sm" id="f-scn">
+          <option value="">All</option>
+          {% for s in scenarios %}
+          <option value="{{ s }}">{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small mb-1">Feasibility</label>
+        <select class="form-select form-select-sm" id="f-feas">
+          <option value="">All</option>
+          <option value="yes">Feasible only</option>
+          <option value="no">Dagger cells only</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle rec-table">
+    <thead class="table-light">
+      <tr>
+        <th>Distribution</th>
+        <th>Qubits</th>
+        <th>Sampling scenario</th>
+        <th>Statistical method(s)</th>
+        <th>Min. shots</th>
+        <th>Power</th>
+        <th>Stability</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr data-dist="{{ r.distribution }}" data-scn="{{ r.scenario }}"
+          data-feas="{{ 'yes' if r.feasible else 'no' }}"
+          class="{{ '' if r.feasible else 'row-dagger' }}">
+        <td>
+          <span class="badge {% if r.distribution == 'Concentrated' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+            {{ r.distribution }}
+          </span>
+        </td>
+        <td><code>{{ r.qubits }}</code></td>
+        <td>{{ r.scenario }}</td>
+        <td>
+          {% for m in r.methods %}
+            {% if r.unique_method and m == r.unique_method %}
+              <span class="badge bg-warning text-dark me-1" title="Only feasible method">{{ m }}</span>
+            {% else %}
+              <span class="badge bg-primary me-1">{{ m }}</span>
+            {% endif %}
+          {% endfor %}
+        </td>
+        <td>
+          {% if r.feasible %}
+            <strong>{{ r.shots_pretty }}</strong>
+          {% else %}
+            <span class="text-muted">-<sup>dagger</sup></span>
+          {% endif %}
+        </td>
+        <td>{{ "%.3f"|format(r.power) }}</td>
+        <td>{{ "%.3f"|format(r.stability) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<p class="text-muted small">
+  <strong>Method abbreviations.</strong>
+  {% for abbr, full in method_names.items() %}
+  {{ abbr }} = {{ full }}{% if not loop.last %}; {% endif %}
+  {% endfor %}.
+</p>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function applyFilters() {
+  const fd = document.getElementById('f-dist').value;
+  const fs = document.getElementById('f-scn').value;
+  const ff = document.getElementById('f-feas').value;
+  document.querySelectorAll('.rec-table tbody tr').forEach((tr) => {
+    const ok =
+      (!fd || tr.dataset.dist === fd) &&
+      (!fs || tr.dataset.scn === fs) &&
+      (!ff || tr.dataset.feas === ff);
+    tr.style.display = ok ? '' : 'none';
+  });
+}
+['f-dist', 'f-scn', 'f-feas'].forEach((id) =>
+  document.getElementById(id).addEventListener('change', applyFilters)
+);
+</script>
+{% endblock %}

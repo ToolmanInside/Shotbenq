@@ -1,0 +1,191 @@
+/* ---------- global ---------- */
+:root {
+  --brand-1: #4338ca;
+  --brand-2: #6366f1;
+  --brand-3: #818cf8;
+  --ink:     #1f2937;
+  --paper:   #f8fafc;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               "Helvetica Neue", Arial, sans-serif;
+}
+
+code {
+  color: #b45309;
+  background: #fef3c7;
+  padding: 0 0.25rem;
+  border-radius: 3px;
+}
+
+/* ---------- nav / footer ---------- */
+.site-nav {
+  background: linear-gradient(90deg, var(--brand-1), var(--brand-2));
+}
+
+.site-footer {
+  border-top: 1px solid #e5e7eb;
+  background: white;
+}
+
+.navbar-brand i {
+  margin-right: 0.35rem;
+}
+
+/* ---------- hero ---------- */
+.hero {
+  background: linear-gradient(135deg, var(--brand-1), var(--brand-2) 60%, var(--brand-3));
+  color: white;
+}
+
+.hero .lead {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.hero code {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fef3c7;
+}
+
+.hero-stats .stat {
+  background: rgba(255, 255, 255, 0.12);
+  padding: 0.8rem 0.6rem;
+  border-radius: 0.5rem;
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+
+.hero-stats .stat .num {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.hero-stats .stat .lbl {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.85;
+}
+
+/* ---------- recommend page ---------- */
+.result-card {
+  min-height: 320px;
+}
+
+.metric-card {
+  background: linear-gradient(180deg, #eef2ff, white);
+  border: 1px solid #e0e7ff;
+  border-radius: 0.5rem;
+  padding: 1rem 0.5rem;
+  text-align: center;
+}
+
+.metric-card .big-num {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--brand-1);
+  line-height: 1.1;
+}
+
+.metric-card .lbl {
+  font-size: 0.8rem;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 0.25rem;
+}
+
+.btn-check:checked + .btn.btn-outline-primary {
+  background-color: var(--brand-1);
+  border-color: var(--brand-1);
+  color: white;
+}
+
+.discrete-slider-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.discrete-slider-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.discrete-range {
+  display: block;
+  width: 100%;
+  margin: 0;
+}
+
+.range-ticks {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem;
+  width: 100%;
+  margin-top: 0.6rem;
+}
+
+.range-ticks span {
+  min-width: 1.5rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.shot-ticks {
+  font-size: 0.72rem;
+}
+
+.fixed-value-badge {
+  flex: 0 0 5rem;
+  min-width: 5rem;
+  text-align: center;
+  margin-top: -0.15rem;
+}
+
+/* ---------- table page ---------- */
+.filter-card {
+  background: white;
+}
+
+.rec-table th {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #4b5563;
+}
+
+.rec-table .row-dagger {
+  background: #fafafa;
+  color: #6b7280;
+}
+
+.rec-table .badge {
+  font-weight: 600;
+}
+
+/* ---------- cards ---------- */
+.card {
+  border: 1px solid #e5e7eb;
+}
+
+.card-title {
+  color: var(--ink);
+}
+
+/* primary button */
+.btn-primary {
+  background-color: var(--brand-1);
+  border-color: var(--brand-1);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--brand-2);
+  border-color: var(--brand-2);
+}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Methodology - Shot Budget Recommender{% endblock %}
+
+{% block content %}
+<h2 class="mb-3">How the recommendations were derived</h2>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Empirical design</h5>
+        <p>
+          The recommendations come from a large empirical study covering
+          <strong>23 source programs</strong>, <strong>631 mutants</strong>,
+          <strong>3 noise settings</strong>, <strong>3 sampling scenarios</strong>,
+          <strong>9 shot budgets</strong>, <strong>5 statistical methods</strong>,
+          and <strong>30 independent repetitions</strong>, yielding 7.9 million
+          testing-decision records.
+        </p>
+        <p class="mb-0">
+          For every <code>(scenario, method, circuit, mutant, noise, shots)</code>
+          tuple, the testing decision is collected over 30 repetitions. Power
+          and stability are then computed per cell, and the minimum shot budget
+          that satisfies both criteria becomes the recommendation.
+        </p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Two criteria</h5>
+        <p><strong>Fault detection power</strong> is the fraction of the 30
+        repetitions that reject the null hypothesis at alpha = 0.05. A
+        configuration is judged effective when Power >= 0.8.</p>
+        <p class="mb-0"><strong>Decision stability</strong> is the fraction of
+        repetitions whose decision matches the aggregate majority. Table III
+        uses Stability >= 0.9.</p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Distribution patterns</h5>
+        <p>
+          <strong>Concentrated.</strong> Output mass sits on a small number of
+          basis states. Benchmarks: Bell state, GHZ, Bernstein-Vazirani,
+          Grover.
+        </p>
+        <p class="mb-0">
+          <strong>Dispersed.</strong> Output mass spreads across many basis
+          states. Benchmarks: QFT, VQE ansatz, randomly generated circuits.
+          These typically require larger shot budgets and degrade faster under
+          noise.
+        </p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Caveats</h5>
+        <ul class="mb-0">
+          <li>Recommendations exclude the high-noise setting because very few
+            configurations satisfy both criteria under it. Apply with care
+            when execution noise is high.</li>
+          <li>The recommender only exposes qubit counts and shot budgets that
+            were evaluated in the experiment.</li>
+          <li>A dagger cell means no evaluated configuration satisfies both
+            Power >= 0.8 and Stability >= 0.9.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h6 class="card-title">Sampling scenarios</h6>
+        <p class="small mb-2"><strong>Direct sampling.</strong> Execute U,
+        measure all qubits, compare distributions.</p>
+        <p class="small mb-2"><strong>Inverse test.</strong> Build the inverse
+        composition and check whether the composed circuit returns to the
+        initial state.</p>
+        <p class="small mb-0"><strong>Swap test.</strong> Use a controlled
+        ancilla qubit to estimate the overlap between U and V.</p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h6 class="card-title">Statistical methods</h6>
+        <ul class="small mb-0">
+          <li><strong>Chi-square.</strong> Frequency goodness-of-fit.</li>
+          <li><strong>G-test.</strong> Log-likelihood-ratio variant of Chi-square.</li>
+          <li><strong>JSD.</strong> Symmetric divergence plus permutation test.</li>
+          <li><strong>K-S Test.</strong> Empirical CDF comparison.</li>
+          <li><strong>Binomial.</strong> Single-outcome probability check.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Evaluated shot budgets</h6>
+        <p class="small mb-0">
+          100, 500, 1K, 5K, 10K, 50K, 100K, 500K, and 1M shots.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

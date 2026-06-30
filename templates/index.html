@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Overview - Shot Budget Recommender{% endblock %}
+
+{% block content %}
+<section class="hero p-5 mb-4 rounded-3">
+  <div class="row align-items-center">
+    <div class="col-lg-8">
+      <h1 class="display-5 fw-bold mb-3">
+        Pick a shot-efficient oracle configuration in seconds
+      </h1>
+      <p class="lead mb-4">
+        An interactive companion to <em>How Many Shots Are Enough? An Empirical
+        Study of Oracle Configuration Selection in Quantum Program Testing</em>.
+        Choose the sampling scenario, output distribution pattern, qubit count,
+        and shot budget from the evaluated experimental settings. The
+        recommender returns the statistical methods and the minimum shot budget
+        that satisfy <code>Power >= 0.8</code> and
+        <code>Stability >= 0.9</code> in Table III.
+      </p>
+      <a href="{{ url_for('recommend') }}" class="btn btn-primary btn-lg me-2">
+        <i class="bi bi-magic"></i> Try the recommender
+      </a>
+      <a href="{{ url_for('table') }}" class="btn btn-outline-light btn-lg">
+        <i class="bi bi-table"></i> Browse the full table
+      </a>
+    </div>
+    <div class="col-lg-4 text-center mt-4 mt-lg-0">
+      <div class="hero-stats">
+        <div class="stat"><span class="num">{{ n_records }}</span>
+          <span class="lbl">testing-decision records</span></div>
+        <div class="stat"><span class="num">{{ n_mutants }}</span>
+          <span class="lbl">mutants</span></div>
+        <div class="stat"><span class="num">{{ n_programs }}</span>
+          <span class="lbl">source programs</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="row g-4 mb-4">
+  <div class="col-md-4">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">
+          <i class="bi bi-bullseye text-primary"></i> {{ n_scenarios }} sampling scenarios
+        </h5>
+        <p class="card-text mb-1">
+          <strong>Direct Sampling.</strong> Execute the circuit, measure all
+          qubits, compare empirical distributions directly.
+        </p>
+        <p class="card-text mb-1">
+          <strong>Inverse Test.</strong> Append the inverse of the mutant
+          circuit and check whether the composed circuit returns to the
+          initial state.
+        </p>
+        <p class="card-text">
+          <strong>Swap Test.</strong> Use an ancilla qubit to estimate
+          whether two circuits implement the same transformation.
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">
+          <i class="bi bi-calculator text-primary"></i> {{ n_methods }} statistical methods
+        </h5>
+        <p class="card-text">
+          Chi-square, G-test, Jensen-Shannon Divergence, Kolmogorov-Smirnov,
+          and Binomial. The five methods cover frequency-based, divergence-,
+          CDF-, and single-outcome-based decision rules so we can see how
+          method choice interacts with sampling scenario.
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">
+          <i class="bi bi-bar-chart text-primary"></i> {{ n_shots }} shot budgets
+        </h5>
+        <p class="card-text mb-1">
+          From 100 to 1M shots:
+          <code>100, 500, 1K, 5K, 10K, 50K, 100K, 500K, 1M</code>.
+        </p>
+        <p class="card-text">
+          The interactive picker exposes only these evaluated budgets and the
+          evaluated qubit counts from Table III.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h4 class="card-title">What the recommender returns</h4>
+    <p>
+      Given the program under test, three inputs identify a cell of Table III:
+      the <strong>output distribution pattern</strong>, the
+      <strong>qubit count</strong>, and the <strong>sampling scenario</strong>.
+      For each cell the recommender reports:
+    </p>
+    <ul class="mb-0">
+      <li>The minimum shot budget at which both <code>Power >= 0.8</code> and
+        <code>Stability >= 0.9</code> are satisfied.</li>
+      <li>Every statistical method that reaches both thresholds at that budget.</li>
+      <li>The corresponding empirical Power / Stability values.</li>
+      <li>A warning when no evaluated configuration satisfies both thresholds.</li>
+    </ul>
+  </div>
+</section>
+{% endblock %}
