@@ -1,123 +1,301 @@
 {% extends "base.html" %}
-{% block title %}Full Table - Shot Budget Recommender{% endblock %}
+{% block title %}Tables (RQ1–RQ3) - Shot Budget Recommender{% endblock %}
 
 {% block content %}
-<h2 class="mb-2">Configuration recommendation table</h2>
-<p class="text-muted">
-  Full reproduction of Table III. Use the filters below to narrow the view.
-  Cells marked <span class="badge bg-secondary">-</span> have no feasible
-  configuration in the evaluated range; the Power / Stability columns show the
-  best-achievable values at the largest verifiable shot budget. Methods printed
-  in <span class="badge bg-warning text-dark">orange</span> are the only
-  feasible choice at that minimum budget.
-</p>
+<div class="mb-3">
+  <h2 class="mb-1">Empirical Study Results (Tables 2–9)</h2>
+  <p class="text-muted mb-0">
+    Complete reproduction of the paper's result tables across 25 benchmark
+    programs and 3 sampling scenarios. All reported configurations satisfy
+    <code>FPR &le; 10%</code> over <code>R = 512</code> repetitions.
+    Highlighted cells indicate the best-performing configuration per program
+    (highest TPR, breaking ties by fewer shots).
+  </p>
+</div>
 
-<div class="card shadow-sm mb-3 filter-card">
-  <div class="card-body py-3">
-    <div class="row g-3 align-items-center">
-      <div class="col-md-4">
-        <label class="form-label small mb-1">Distribution</label>
-        <select class="form-select form-select-sm" id="f-dist">
-          <option value="">All</option>
-          {% for d in distributions %}
-          <option value="{{ d }}">{{ d }}</option>
-          {% endfor %}
-        </select>
+<ul class="nav nav-tabs mb-3" id="rqTabs" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active fw-semibold" id="tab-rq1" data-bs-toggle="tab"
+            data-bs-target="#pane-rq1" type="button" role="tab">
+      RQ1: Empirical Shot Budgets <span class="badge bg-light text-dark border ms-1">Tables 2–4</span>
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link fw-semibold" id="tab-rq2" data-bs-toggle="tab"
+            data-bs-target="#pane-rq2" type="button" role="tab">
+      RQ2: Baseline Comparison <span class="badge bg-light text-dark border ms-1">Tables 5–7</span>
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link fw-semibold" id="tab-rq3" data-bs-toggle="tab"
+            data-bs-target="#pane-rq3" type="button" role="tab">
+      RQ3: Summary &amp; Improvements <span class="badge bg-light text-dark border ms-1">Tables 8–9</span>
+    </button>
+  </li>
+</ul>
+
+<div class="tab-content">
+  <!-- ===================== RQ1 TAB ===================== -->
+  <div class="tab-pane fade show active" id="pane-rq1" role="tabpanel">
+    <div class="card shadow-sm mb-3 filter-card">
+      <div class="card-body py-3">
+        <div class="row g-3 align-items-center">
+          <div class="col-md-5">
+            <label class="form-label small fw-semibold mb-1">Sampling Scenario</label>
+            <select class="form-select form-select-sm" id="rq1-scn">
+              {% for s in scenarios %}
+              <option value="{{ s }}">{{ s }} (Table {{ loop.index + 1 }})</option>
+              {% endfor %}
+              <option value="">All Scenarios (75 rows)</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">Program Family</label>
+            <select class="form-select form-select-sm" id="rq1-prog">
+              <option value="">All Programs (25)</option>
+              {% for p in programs %}
+              <option value="{{ p.id }}">{{ p.name }} — {{ p.full_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3 text-md-end pt-md-3">
+            <span class="small text-muted" id="rq1-count"></span>
+          </div>
+        </div>
       </div>
-      <div class="col-md-4">
-        <label class="form-label small mb-1">Scenario</label>
-        <select class="form-select form-select-sm" id="f-scn">
-          <option value="">All</option>
-          {% for s in scenarios %}
-          <option value="{{ s }}">{{ s }}</option>
+    </div>
+
+    <div class="table-responsive bg-white rounded-3 shadow-sm border">
+      <table class="table table-hover table-sm align-middle mb-0 data-table" id="rq1-table">
+        <thead class="table-light">
+          <tr>
+            <th>Scenario</th>
+            <th>Program</th>
+            <th class="text-center">Qubits</th>
+            <th class="text-end">&chi;&sup2;</th>
+            <th class="text-end">G-test</th>
+            <th class="text-end">JSD</th>
+            <th class="text-end">K-S</th>
+            <th class="text-end">Binomial</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rq1_rows %}
+          <tr data-scn="{{ r.scenario }}" data-prog="{{ r.program }}">
+            <td><span class="badge scenario-badge scenario-{{ r.scenario|lower|replace(' ', '-') }}">{{ r.scenario }}</span></td>
+            <td class="fw-semibold">{{ r.program }}</td>
+            <td class="text-center"><code>{{ r.qubits }}</code></td>
+            {% for m in methods %}
+            {% set c = r.cells[m] %}
+            <td class="text-end {% if c.is_best %}cell-best{% endif %}">
+              <span class="shots-num">{{ c.shots_pretty }}</span>
+              <span class="tpr-num">({{ "%.2f"|format(c.tpr) }}%)</span>
+            </td>
+            {% endfor %}
+          </tr>
           {% endfor %}
-        </select>
+        </tbody>
+      </table>
+    </div>
+    <p class="small text-muted mt-2 mb-0">
+      Each cell reports <strong>selected shot budget (TPR %)</strong> on the 18 development mutants (FPR &le; 10%).
+    </p>
+  </div>
+
+  <!-- ===================== RQ2 TAB ===================== -->
+  <div class="tab-pane fade" id="pane-rq2" role="tabpanel">
+    <div class="card shadow-sm mb-3 filter-card">
+      <div class="card-body py-3">
+        <div class="row g-3 align-items-center">
+          <div class="col-md-5">
+            <label class="form-label small fw-semibold mb-1">Sampling Scenario</label>
+            <select class="form-select form-select-sm" id="rq2-scn">
+              {% for s in scenarios %}
+              <option value="{{ s }}">{{ s }} (Table {{ loop.index + 4 }})</option>
+              {% endfor %}
+              <option value="">All Scenarios (75 rows)</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">Program Family</label>
+            <select class="form-select form-select-sm" id="rq2-prog">
+              <option value="">All Programs (25)</option>
+              {% for p in programs %}
+              <option value="{{ p.id }}">{{ p.name }} — {{ p.full_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3 text-md-end pt-md-3">
+            <span class="small text-muted" id="rq2-count"></span>
+          </div>
+        </div>
       </div>
-      <div class="col-md-4">
-        <label class="form-label small mb-1">Feasibility</label>
-        <select class="form-select form-select-sm" id="f-feas">
-          <option value="">All</option>
-          <option value="yes">Feasible only</option>
-          <option value="no">Dagger cells only</option>
+    </div>
+
+    <div class="table-responsive bg-white rounded-3 shadow-sm border">
+      <table class="table table-hover table-sm align-middle mb-0 data-table" id="rq2-table">
+        <thead class="table-light">
+          <tr>
+            <th>Scenario</th>
+            <th>Program</th>
+            <th class="text-center">Qubits</th>
+            <th class="text-end">(1) Empirical Search</th>
+            <th class="text-end">(2) Theoretical Estimation</th>
+            <th class="text-end">(3) Early Stopping (BSV)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rq2_rows %}
+          <tr data-scn="{{ r.scenario }}" data-prog="{{ r.program }}">
+            <td><span class="badge scenario-badge scenario-{{ r.scenario|lower|replace(' ', '-') }}">{{ r.scenario }}</span></td>
+            <td class="fw-semibold">{{ r.program }}</td>
+            <td class="text-center"><code>{{ r.qubits }}</code></td>
+
+            {% for key in ['empirical', 'theoretical', 'early_stopping'] %}
+            {% set c = r[key] %}
+            {% if c %}
+            <td class="text-end {% if c.is_best %}cell-best{% endif %}">
+              <span class="shots-num">{{ c.shots_pretty }}</span>
+              <span class="tpr-num">({{ c.tpr }}%)</span>
+              {% if key == 'empirical' %}
+              <small class="text-muted ms-1">[{{ r.empirical_method }}]</small>
+              {% endif %}
+            </td>
+            {% else %}
+            <td class="text-end text-muted"><span class="badge bg-light text-secondary border">—</span></td>
+            {% endif %}
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="small text-muted mt-2 mb-0">
+      Evaluated on the 12 independent test mutants (FPR &le; 10%). Empirical Search uses G-test in Direct Sampling and Binomial in Inverse/Swap Testing. <code>—</code> indicates no valid shot budget satisfying FPR &le; 10%.
+    </p>
+  </div>
+
+  <!-- ===================== RQ3 TAB ===================== -->
+  <div class="tab-pane fade" id="pane-rq3" role="tabpanel">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h5 class="card-title mb-2">Table 8: Comparison of Shot Budget Selection Approaches</h5>
+        <p class="small text-muted mb-3">
+          Valid outputs denote programs for which the approach yields a testing result satisfying <code>FPR &le; 10%</code>.
+        </p>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Approach</th>
+                <th>Budget Selection Strategy</th>
+                <th>Main Requirements</th>
+                <th class="text-center">Direct</th>
+                <th class="text-center">Inverse</th>
+                <th class="text-center">Swap</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rq3_summary %}
+              <tr>
+                <td class="fw-semibold">{{ row.approach }}</td>
+                <td class="small">{{ row.budget_selection }}</td>
+                <td class="small text-muted">{{ row.requirements }}</td>
+                <td class="text-center"><span class="badge bg-light text-dark border">{{ row.valid_direct }}</span></td>
+                <td class="text-center"><span class="badge bg-light text-dark border">{{ row.valid_inverse }}</span></td>
+                <td class="text-center"><span class="badge bg-light text-dark border">{{ row.valid_swap }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+      <div>
+        <h5 class="mb-0">Table 9: Improved Baselines under Direct Sampling</h5>
+        <p class="small text-muted mb-0">
+          Theoretical Estimation adds probability-based bin merging &amp; zero-probability handling; Early Stopping raises the shot limit from 2,000 to 5,300. Highlighted cells mark the best integer-rounded TPR (ties broken by fewer shots).
+        </p>
+      </div>
+      <div>
+        <select class="form-select form-select-sm" id="rq3-prog">
+          <option value="">All Programs (25)</option>
+          {% for p in programs %}
+          <option value="{{ p.id }}">{{ p.name }}</option>
+          {% endfor %}
         </select>
       </div>
     </div>
+
+    <div class="table-responsive bg-white rounded-3 shadow-sm border">
+      <table class="table table-hover table-sm align-middle mb-0 data-table" id="rq3-table">
+        <thead class="table-light">
+          <tr>
+            <th>Program</th>
+            <th class="text-center">Qubits</th>
+            <th class="text-end">Empirical (G-test)</th>
+            <th class="text-end">Theoretical Estimation (Improved)</th>
+            <th class="text-end">Early Stopping (Improved)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rq3_rows %}
+          <tr data-prog="{{ r.program }}">
+            <td class="fw-semibold">{{ r.program }}</td>
+            <td class="text-center"><code>{{ r.qubits }}</code></td>
+            {% for key in ['empirical', 'theoretical', 'early_stopping'] %}
+            {% set c = r[key] %}
+            {% if c %}
+            <td class="text-end {% if c.is_best %}cell-best{% endif %}">
+              <span class="shots-num">{{ c.shots_pretty }}</span>
+              <span class="tpr-num">({{ "%.2f"|format(c.tpr) }}%)</span>
+            </td>
+            {% else %}
+            <td class="text-end text-muted"><span class="badge bg-light text-secondary border">—</span></td>
+            {% endif %}
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
-
-<div class="table-responsive">
-  <table class="table table-hover align-middle rec-table">
-    <thead class="table-light">
-      <tr>
-        <th>Distribution</th>
-        <th>Qubits</th>
-        <th>Sampling scenario</th>
-        <th>Statistical method(s)</th>
-        <th>Min. shots</th>
-        <th>Power</th>
-        <th>Stability</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for r in rows %}
-      <tr data-dist="{{ r.distribution }}" data-scn="{{ r.scenario }}"
-          data-feas="{{ 'yes' if r.feasible else 'no' }}"
-          class="{{ '' if r.feasible else 'row-dagger' }}">
-        <td>
-          <span class="badge {% if r.distribution == 'Concentrated' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
-            {{ r.distribution }}
-          </span>
-        </td>
-        <td><code>{{ r.qubits }}</code></td>
-        <td>{{ r.scenario }}</td>
-        <td>
-          {% for m in r.methods %}
-            {% if r.unique_method and m == r.unique_method %}
-              <span class="badge bg-warning text-dark me-1" title="Only feasible method">{{ m }}</span>
-            {% else %}
-              <span class="badge bg-primary me-1">{{ m }}</span>
-            {% endif %}
-          {% endfor %}
-        </td>
-        <td>
-          {% if r.feasible %}
-            <strong>{{ r.shots_pretty }}</strong>
-          {% else %}
-            <span class="text-muted">-<sup>dagger</sup></span>
-          {% endif %}
-        </td>
-        <td>{{ "%.3f"|format(r.power) }}</td>
-        <td>{{ "%.3f"|format(r.stability) }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
-
-<p class="text-muted small">
-  <strong>Method abbreviations.</strong>
-  {% for abbr, full in method_names.items() %}
-  {{ abbr }} = {{ full }}{% if not loop.last %}; {% endif %}
-  {% endfor %}.
-</p>
 {% endblock %}
 
 {% block scripts %}
 <script>
-function applyFilters() {
-  const fd = document.getElementById('f-dist').value;
-  const fs = document.getElementById('f-scn').value;
-  const ff = document.getElementById('f-feas').value;
-  document.querySelectorAll('.rec-table tbody tr').forEach((tr) => {
-    const ok =
-      (!fd || tr.dataset.dist === fd) &&
-      (!fs || tr.dataset.scn === fs) &&
-      (!ff || tr.dataset.feas === ff);
+function filterTable(tableId, scnId, progId, countId) {
+  const scn = scnId ? document.getElementById(scnId).value : '';
+  const prog = document.getElementById(progId).value;
+  let visible = 0;
+  document.querySelectorAll(`#${tableId} tbody tr`).forEach((tr) => {
+    const ok = (!scn || tr.dataset.scn === scn) && (!prog || tr.dataset.prog === prog);
     tr.style.display = ok ? '' : 'none';
+    if (ok) visible++;
   });
+  if (countId) {
+    document.getElementById(countId).textContent = `Showing ${visible} row${visible === 1 ? '' : 's'}`;
+  }
 }
-['f-dist', 'f-scn', 'f-feas'].forEach((id) =>
-  document.getElementById(id).addEventListener('change', applyFilters)
+
+['rq1-scn', 'rq1-prog'].forEach((id) =>
+  document.getElementById(id).addEventListener('change', () =>
+    filterTable('rq1-table', 'rq1-scn', 'rq1-prog', 'rq1-count')
+  )
 );
+['rq2-scn', 'rq2-prog'].forEach((id) =>
+  document.getElementById(id).addEventListener('change', () =>
+    filterTable('rq2-table', 'rq2-scn', 'rq2-prog', 'rq2-count')
+  )
+);
+document.getElementById('rq3-prog').addEventListener('change', () =>
+  filterTable('rq3-table', null, 'rq3-prog', null)
+);
+
+filterTable('rq1-table', 'rq1-scn', 'rq1-prog', 'rq1-count');
+filterTable('rq2-table', 'rq2-scn', 'rq2-prog', 'rq2-count');
 </script>
 {% endblock %}

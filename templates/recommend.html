@@ -2,116 +2,89 @@
 {% block title %}Recommend - Shot Budget Recommender{% endblock %}
 
 {% block content %}
-<h2 class="mb-3">Recommend a configuration</h2>
-<p class="text-muted">
-  Pick the inputs that describe your testing task. The recommender queries
-  Table III and returns the statistical methods and minimum shot budget that
-  satisfy both Power >= 0.8 and Stability >= 0.9.
-</p>
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+  <div>
+    <h2 class="mb-1">Interactive Shot Budget Recommender</h2>
+    <p class="text-muted mb-0">
+      Select a benchmark program, qubit count, and sampling scenario to inspect
+      the empirically selected shot budget (RQ1) and compare against
+      theoretical estimation and early stopping (RQ2 &amp; RQ3).
+    </p>
+  </div>
+</div>
 
 <div class="row g-4">
   <!-- ===== Input panel ===== -->
-  <div class="col-lg-5">
-    <div class="card shadow-sm">
+  <div class="col-lg-4">
+    <div class="card shadow-sm sticky-lg-top input-panel-card">
       <div class="card-body">
-        <h5 class="card-title mb-3">1. Output distribution pattern</h5>
-        <div class="btn-group w-100 mb-3" role="group" id="dist-group">
-          {% for d in distributions %}
-          <input type="radio" class="btn-check" name="dist" id="dist-{{ d }}"
-                 value="{{ d }}" {% if loop.first %}checked{% endif %}>
-          <label class="btn btn-outline-primary" for="dist-{{ d }}">{{ d }}</label>
+        <h6 class="section-label">1. Benchmark Program</h6>
+        <div class="program-grid mb-2" id="program-group" role="group">
+          {% for p in programs %}
+          <input type="radio" class="btn-check" name="program"
+                 id="prog-{{ p.id }}" value="{{ p.id }}"
+                 {% if p.id == 'QFT' %}checked{% endif %}>
+          <label class="btn btn-outline-primary btn-sm" for="prog-{{ p.id }}">
+            {{ p.name }}
+          </label>
           {% endfor %}
         </div>
-        <p class="small text-muted mb-4" id="dist-hint">
-          <strong>Concentrated</strong>: outputs concentrated on one or a few
-          basis states (Bell, GHZ, BV, Grover).
-          <strong>Dispersed</strong>: outputs spread across many basis states
-          (QFT, VQE, random circuits).
-        </p>
+        <p class="small text-muted mb-3" id="program-hint"></p>
 
-        <h5 class="card-title mb-3">2. Qubit count</h5>
-        <div class="discrete-slider-row mb-4">
-          <div class="discrete-slider-main">
-            <input type="range" class="form-range discrete-range" id="qubits"
-                   min="0" value="0" step="1">
-            <div class="range-ticks small text-muted" id="qubits-ticks"></div>
-          </div>
-          <span class="badge bg-primary fs-6 fixed-value-badge" id="qubits-val">2</span>
-        </div>
-        <p class="small text-muted mb-4" id="qubits-hint"></p>
+        <h6 class="section-label">2. Qubit Count</h6>
+        <div class="btn-group w-100 mb-3" id="qubits-group" role="group"></div>
 
-        <h5 class="card-title mb-3">3. Sampling scenario</h5>
-        <div class="btn-group-vertical w-100 mb-4" role="group">
+        <h6 class="section-label">3. Sampling Scenario</h6>
+        <div class="btn-group-vertical w-100 mb-3" role="group">
           {% for s in scenarios %}
           <input type="radio" class="btn-check" name="scenario"
                  id="scn-{{ loop.index }}" value="{{ s }}"
                  {% if loop.first %}checked{% endif %}>
-          <label class="btn btn-outline-primary text-start" for="scn-{{ loop.index }}">
-            <strong>{{ s }}</strong>
-            <small class="d-block text-muted">
+          <label class="btn btn-outline-primary text-start py-2" for="scn-{{ loop.index }}">
+            <strong class="d-block">{{ s }}</strong>
+            <small class="scenario-desc">
               {% if s == 'Direct Sampling' %}
-              Run the circuit and measure all qubits.
+              Measure all qubits; compare output distributions directly.
               {% elif s == 'Inverse Test' %}
-              Compose with inverse circuit; check return-to-zero.
+              Execute V<sup>&dagger;</sup>U; measure return-to-initial-state rate.
               {% else %}
-              Use an ancilla qubit to compare two states.
+              Measure ancilla qubit to estimate overlap between U and V.
               {% endif %}
             </small>
           </label>
           {% endfor %}
         </div>
 
-        <h5 class="card-title mb-3">4. Shot budget to compare</h5>
-        <div class="discrete-slider-row mb-2">
-          <div class="discrete-slider-main">
-            <input type="range" class="form-range discrete-range" id="shots"
-                   min="0" value="4" step="1">
-            <div class="range-ticks shot-ticks small text-muted" id="shots-ticks"></div>
-          </div>
-          <span class="badge bg-primary fs-6 fixed-value-badge" id="shots-val">10K</span>
+        <h6 class="section-label">4. Compare Planned Budget <span class="text-muted fw-normal">(optional)</span></h6>
+        <div class="input-group input-group-sm mb-2">
+          <input type="number" class="form-control" id="custom-shots"
+                 min="1" step="1" placeholder="e.g. 10000">
+          <button class="btn btn-outline-secondary" type="button" id="clear-shots">Clear</button>
         </div>
-        <p class="small text-muted mb-4">
-          Only the nine evaluated budgets from the paper are selectable.
-        </p>
+        <div class="d-flex flex-wrap gap-1 mb-4" id="quick-shots">
+          {% for qv in [150, 600, 1000, 10000, 100000, 1000000] %}
+          <button type="button" class="btn btn-light btn-xs border quick-shot-btn" data-val="{{ qv }}">
+            {{ "{:,}".format(qv) }}
+          </button>
+          {% endfor %}
+        </div>
 
-        <button class="btn btn-primary btn-lg w-100" id="run-btn">
-          <i class="bi bi-magic"></i> Get recommendation
+        <button class="btn btn-primary w-100 fw-semibold" id="run-btn">
+          <i class="bi bi-search"></i> Lookup Configuration
         </button>
       </div>
     </div>
   </div>
 
   <!-- ===== Result panel ===== -->
-  <div class="col-lg-7">
-    <div class="card shadow-sm result-card" id="result-card">
-      <div class="card-body">
-        <div id="result-placeholder" class="text-center text-muted py-5">
-          <i class="bi bi-arrow-left-circle fs-1"></i>
-          <p class="mt-3 mb-0">Pick inputs on the left, then click
-            <em>Get recommendation</em>.</p>
-        </div>
-        <div id="result-content" style="display: none;"></div>
-      </div>
-    </div>
-
-    <div class="card shadow-sm mt-3" id="method-info">
-      <div class="card-body">
-        <h6 class="card-title">Statistical methods at a glance</h6>
-        <ul class="list-unstyled small mb-0">
-          {% for abbr, full in method_names.items() %}
-          <li><strong>{{ full }}</strong> ({{ abbr }})</li>
-          {% endfor %}
-        </ul>
-      </div>
-    </div>
+  <div class="col-lg-8">
+    <div id="result-content"></div>
   </div>
 </div>
 
-<!-- Data for client-side controls and hints -->
 <script>
-  const QUBITS_BY_DIST = {{ qubits_by_dist | tojson }};
-  const BENCHMARKS = {{ benchmarks | tojson }};
-  const SHOT_LEVELS = {{ shot_levels | tojson }};
+  const PROGRAMS = {{ programs | tojson }};
+  const QUBITS_BY_PROGRAM = {{ qubits_by_program | tojson }};
 </script>
 {% endblock %}
 

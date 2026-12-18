@@ -2,36 +2,60 @@
 {% block title %}Overview - Shot Budget Recommender{% endblock %}
 
 {% block content %}
-<section class="hero p-5 mb-4 rounded-3">
-  <div class="row align-items-center">
+<section class="hero p-4 p-lg-5 mb-4 rounded-4 shadow-sm">
+  <div class="row align-items-center g-4">
     <div class="col-lg-8">
-      <h1 class="display-5 fw-bold mb-3">
-        Pick a shot-efficient oracle configuration in seconds
+      <span class="badge hero-pill mb-3">Interactive Paper Companion</span>
+      <h1 class="display-6 fw-bold mb-3">
+        Empirical Search for Shot Budget Selection in Quantum Software Testing
       </h1>
       <p class="lead mb-4">
-        An interactive companion to <em>How Many Shots Are Enough? An Empirical
-        Study of Oracle Configuration Selection in Quantum Program Testing</em>.
-        Choose the sampling scenario, output distribution pattern, qubit count,
-        and shot budget from the evaluated experimental settings. The
-        recommender returns the statistical methods and the minimum shot budget
-        that satisfy <code>Power >= 0.8</code> and
-        <code>Stability >= 0.9</code> in Table III.
+        Explore empirically selected shot budgets across
+        <strong>{{ n_programs }} quantum benchmark programs</strong> (2–10 qubits),
+        <strong>{{ n_scenarios }} sampling scenarios</strong>, and
+        <strong>{{ n_methods }} statistical methods</strong>. Compare our
+        coarse-to-fine empirical search approach against theoretical estimation
+        and Bayesian sequential early stopping under a strict
+        <code>FPR &le; 10%</code> constraint.
       </p>
-      <a href="{{ url_for('recommend') }}" class="btn btn-primary btn-lg me-2">
-        <i class="bi bi-magic"></i> Try the recommender
-      </a>
-      <a href="{{ url_for('table') }}" class="btn btn-outline-light btn-lg">
-        <i class="bi bi-table"></i> Browse the full table
-      </a>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('recommend') }}" class="btn btn-light btn-lg fw-semibold text-primary">
+          <i class="bi bi-sliders"></i> Interactive Recommender
+        </a>
+        <a href="{{ url_for('table') }}" class="btn btn-outline-light btn-lg">
+          <i class="bi bi-table"></i> Browse Tables (RQ1–RQ3)
+        </a>
+        <a href="{{ url_for('about') }}" class="btn btn-outline-light btn-lg">
+          <i class="bi bi-journal-text"></i> Methodology
+        </a>
+      </div>
     </div>
-    <div class="col-lg-4 text-center mt-4 mt-lg-0">
-      <div class="hero-stats">
-        <div class="stat"><span class="num">{{ n_records }}</span>
-          <span class="lbl">testing-decision records</span></div>
-        <div class="stat"><span class="num">{{ n_mutants }}</span>
-          <span class="lbl">mutants</span></div>
-        <div class="stat"><span class="num">{{ n_programs }}</span>
-          <span class="lbl">source programs</span></div>
+    <div class="col-lg-4">
+      <div class="row g-2 hero-stats">
+        <div class="col-6">
+          <div class="stat">
+            <span class="num">{{ n_programs }}</span>
+            <span class="lbl">Seed Programs</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="stat">
+            <span class="num">{{ n_mutants }}</span>
+            <span class="lbl">Faulty Mutants</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="stat">
+            <span class="num">{{ n_repetitions }}</span>
+            <span class="lbl">Repetitions / Task</span>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="stat">
+            <span class="num">{{ n_configs }}</span>
+            <span class="lbl">Testing Configs</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -42,74 +66,116 @@
     <div class="card h-100 shadow-sm">
       <div class="card-body">
         <h5 class="card-title">
-          <i class="bi bi-bullseye text-primary"></i> {{ n_scenarios }} sampling scenarios
+          <i class="bi bi-bullseye text-primary me-1"></i> {{ n_scenarios }} Sampling Scenarios
         </h5>
-        <p class="card-text mb-1">
-          <strong>Direct Sampling.</strong> Execute the circuit, measure all
-          qubits, compare empirical distributions directly.
+        <p class="card-text small mb-2">
+          <strong>Direct Sampling.</strong> Independently execute reference circuit
+          <em>U</em> and circuit under test <em>V</em>, measure all qubits, and
+          compare output probability distributions.
         </p>
-        <p class="card-text mb-1">
-          <strong>Inverse Test.</strong> Append the inverse of the mutant
-          circuit and check whether the composed circuit returns to the
-          initial state.
+        <p class="card-text small mb-2">
+          <strong>Inverse Test.</strong> Execute the composed circuit
+          <em>V<sup>&dagger;</sup>U</em> and measure the frequency of returning
+          to the initial state.
         </p>
-        <p class="card-text">
-          <strong>Swap Test.</strong> Use an ancilla qubit to estimate
-          whether two circuits implement the same transformation.
+        <p class="card-text small mb-0">
+          <strong>Swap Test.</strong> Estimate state overlap between <em>U</em>
+          and <em>V</em> by measuring a single ancilla qubit.
         </p>
       </div>
     </div>
   </div>
+
   <div class="col-md-4">
     <div class="card h-100 shadow-sm">
       <div class="card-body">
         <h5 class="card-title">
-          <i class="bi bi-calculator text-primary"></i> {{ n_methods }} statistical methods
+          <i class="bi bi-calculator text-primary me-1"></i> {{ n_methods }} Statistical Methods
         </h5>
-        <p class="card-text">
-          Chi-square, G-test, Jensen-Shannon Divergence, Kolmogorov-Smirnov,
-          and Binomial. The five methods cover frequency-based, divergence-,
-          CDF-, and single-outcome-based decision rules so we can see how
-          method choice interacts with sampling scenario.
+        <p class="card-text small mb-2">
+          Evaluated at significance level <code>&alpha; = 0.05</code>:
+          <strong>Pearson's &chi;&sup2;</strong>, <strong>G-test</strong>,
+          <strong>Jensen-Shannon Divergence (JSD)</strong>,
+          <strong>Kolmogorov-Smirnov (K-S)</strong>, and
+          <strong>Binomial</strong>.
+        </p>
+        <p class="card-text small mb-0">
+          For &chi;&sup2;, G-test, and JSD, permutation testing is applied when
+          any expected frequency falls below 5. No single method is optimal
+          across all scenarios: G-test excels in Direct Sampling, while Binomial
+          dominates Inverse and Swap Testing.
         </p>
       </div>
     </div>
   </div>
+
   <div class="col-md-4">
     <div class="card h-100 shadow-sm">
       <div class="card-body">
         <h5 class="card-title">
-          <i class="bi bi-bar-chart text-primary"></i> {{ n_shots }} shot budgets
+          <i class="bi bi-search text-primary me-1"></i> Coarse-to-Fine Empirical Search
         </h5>
-        <p class="card-text mb-1">
-          From 100 to 1M shots:
-          <code>100, 500, 1K, 5K, 10K, 50K, 100K, 500K, 1M</code>.
+        <p class="card-text small mb-2">
+          Explores {{ n_base_budgets }} ascending base budgets from
+          <code>100</code> to <code>1,000,000</code> shots with a 3-step
+          lookback check, followed by local refinement (geometric means &amp;
+          upward exploration at <code>1.5b</code>, <code>3b</code>,
+          <code>6b</code>).
         </p>
-        <p class="card-text">
-          The interactive picker exposes only these evaluated budgets and the
-          evaluated qubit counts from Table III.
+        <p class="card-text small mb-0">
+          Selects the lowest shot budget maximizing True Positive Rate (TPR)
+          while satisfying <code>FPR &le; 10%</code> on 18 development mutants,
+          then evaluates on 12 independent test mutants.
         </p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="card shadow-sm mb-4">
+<section class="card shadow-sm">
   <div class="card-body">
-    <h4 class="card-title">What the recommender returns</h4>
-    <p>
-      Given the program under test, three inputs identify a cell of Table III:
-      the <strong>output distribution pattern</strong>, the
-      <strong>qubit count</strong>, and the <strong>sampling scenario</strong>.
-      For each cell the recommender reports:
-    </p>
-    <ul class="mb-0">
-      <li>The minimum shot budget at which both <code>Power >= 0.8</code> and
-        <code>Stability >= 0.9</code> are satisfied.</li>
-      <li>Every statistical method that reaches both thresholds at that budget.</li>
-      <li>The corresponding empirical Power / Stability values.</li>
-      <li>A warning when no evaluated configuration satisfies both thresholds.</li>
-    </ul>
+    <h4 class="card-title mb-3">Key Findings Across the Three Research Questions</h4>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="rq-box h-100">
+          <span class="badge bg-primary mb-2">RQ1 &middot; Tables 2–4</span>
+          <h6 class="fw-bold">Empirical Shot Budget Selection</h6>
+          <p class="small text-muted mb-0">
+            Required budgets vary dramatically across scenarios, methods, and
+            programs—and do not strictly increase with qubit count. G-test
+            achieves the highest TPR on 18/25 programs under Direct Sampling,
+            while Binomial performs best across all 25 programs in Inverse and
+            Swap Testing.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="rq-box h-100">
+          <span class="badge bg-primary mb-2">RQ2 &middot; Tables 5–7</span>
+          <h6 class="fw-bold">Comparison with Baselines</h6>
+          <p class="small text-muted mb-0">
+            On 12 independent test mutants, empirical search provides valid
+            budgets for all 75/75 configurations and wins 23/25 in Direct
+            Sampling, 20/25 in Inverse Test, and 20/25 in Swap Test. Original
+            theoretical estimation fails all 25 Direct Sampling cases; early
+            stopping succeeds on 8/25.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="rq-box h-100">
+          <span class="badge bg-primary mb-2">RQ3 &middot; Tables 8–9</span>
+          <h6 class="fw-bold">Limitations &amp; Improvements</h6>
+          <p class="small text-muted mb-0">
+            Under Direct Sampling, adding probability-based bin merging and
+            zero-probability handling lifts theoretical estimation from 0/25 to
+            24/25 valid cases (winning 10/25). Raising early stopping's limit
+            from 2,000 to 5,300 lifts valid cases to 20/25 (winning 2/25), while
+            empirical search remains strongest overall (13/25 wins, 25/25 valid).
+          </p>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 {% endblock %}
